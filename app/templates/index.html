@@ -249,6 +249,36 @@
           t.textContent = elapsed(when);
         }
       }
+
+      // Panel tooltips open on focus (see .stat-tip in style.css), and focus
+      // has no way out on a phone: tapping blank page does not reliably blur
+      // (iOS Safari leaves it), so a tooltip once opened stayed open until
+      // another panel took its place. Three ways to close it instead.
+      //
+      // The already-open check runs at pointerdown because by click the tap
+      // has focused the panel, and every panel would look already open.
+      function openStat() {
+        var a = document.activeElement;
+        return a && a.closest ? a.closest('.stat') : null;
+      }
+      var reopened = null;
+      document.addEventListener('pointerdown', function (e) {
+        var open = openStat();
+        var target = e.target.closest('.stat');
+        reopened = open && open === target ? target : null;
+        // Tap anywhere outside the open panel, including on blank page.
+        if (open && open !== target) { open.blur(); }
+      });
+      // Tap the open panel again.
+      document.addEventListener('click', function (e) {
+        if (reopened && e.target.closest('.stat') === reopened) { reopened.blur(); }
+        reopened = null;
+      });
+      // Escape, for keyboard focus - the usual way out of a tooltip.
+      document.addEventListener('keydown', function (e) {
+        var open = openStat();
+        if (e.key === 'Escape' && open) { open.blur(); }
+      });
     })();
   </script>
   <script src="/static/engagement.js"></script>
