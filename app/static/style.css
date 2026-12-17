@@ -19,6 +19,14 @@
   --syn-value: #3D6E8C;
   --mono: 'JBM', ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
   --serif: 'SourceSerif', ui-serif, 'Iowan Old Style', Georgia, serif;
+  /* The small mono annotations: section eyebrows, panel labels, the grid
+     hint, the footer note. 11px reads well on a phone held at arm's length
+     but is squint-sized on a desktop monitor, so it steps up past the same
+     800px breakpoint where .page becomes a bordered card. */
+  --label-size: 11px;
+}
+@media (min-width: 801px) {
+  :root { --label-size: 12.5px; }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -67,7 +75,7 @@ h1, h2, h3 {
 
 .eyebrow {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--label-size);
   letter-spacing: 0.06em;
   color: var(--text-tertiary);
   margin: 0 0 0.9em;
@@ -141,7 +149,13 @@ h1, h2, h3 {
 
    Shown on :focus-within as well as :hover so it is reachable by keyboard and
    by tap - the panels carry tabindex="0" for exactly that. pointer-events:none
-   keeps the tooltip from stealing the hover that is showing it. */
+   keeps the tooltip from stealing the hover that is showing it.
+
+   :hover only applies where the device can actually hover. A touchscreen
+   emulates it on tap and then never lets go, so the tooltip outlived every
+   attempt to close it short of tapping a different panel. With hover scoped
+   out, a tap is focus alone, and the script in index.html owns dismissal: tap
+   the panel again, tap anywhere else, or press Escape. */
 .status-grid { position: relative; }
 .stat-tip {
   position: absolute;
@@ -163,8 +177,10 @@ h1, h2, h3 {
   transition: opacity 0.12s ease;
   pointer-events: none;
 }
-.stat:hover .stat-tip,
 .stat:focus-within .stat-tip { opacity: 1; visibility: visible; }
+@media (hover: hover) {
+  .stat:hover .stat-tip { opacity: 1; visibility: visible; }
+}
 @media (prefers-reduced-motion: reduce) { .stat-tip { transition: none; } }
 
 /* Nothing about a panel says it has a tooltip, on either kind of device, so
@@ -173,14 +189,19 @@ h1, h2, h3 {
    window still says hover and a tablet with a mouse is not told to tap. The
    hover wording is the default so a browser that ignores the query gets the
    more common case. One hint, not one per grid: the behaviour is the same on
-   both and repeating it reads as noise. */
+   both and repeating it reads as noise.
+
+   Primary text rather than the tertiary of the other annotations, with the
+   arrow in the accent colour: the tooltips are where the panels show their
+   sources (Prometheus, Argo CD, the build), and a hint styled like a caption
+   gets skimmed past like one. */
 .grid-hint {
   font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text-tertiary);
+  font-size: var(--label-size);
+  color: var(--text-primary);
   margin: 8px 0 0;
 }
-.grid-hint::before { content: '\2197  '; }
+.grid-hint::before { content: '\2197  '; color: var(--amber); }
 .hint-touch { display: none; }
 @media (hover: none) {
   .hint-hover { display: none; }
@@ -231,9 +252,9 @@ h1, h2, h3 {
 .stat-tip-app.degraded { color: var(--amber); }
 .stat-tip-app .app-name { color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
 .stat-tip-app .app-state { white-space: nowrap; flex: none; }
-.stat-label { font-family: var(--mono); font-size: 11px; color: var(--text-tertiary); margin: 0 0 6px; }
+.stat-label { font-family: var(--mono); font-size: var(--label-size); color: var(--text-tertiary); margin: 0 0 6px; }
 .stat-value { font-family: var(--mono); font-size: 22px; font-weight: 600; margin: 0; }
-.stat-meta { font-family: var(--mono); font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0; }
+.stat-meta { font-family: var(--mono); font-size: var(--label-size); color: var(--text-tertiary); margin: 4px 0 0; }
 .stat-sync { font-family: var(--mono); font-size: 14px; font-weight: 600; margin: 6px 0 0; color: var(--sage); display: flex; align-items: center; gap: 8px; }
 .sparkline { margin-top: 6px; }
 .sparkline polyline { fill: none; stroke: var(--amber); stroke-width: 1.5; }
@@ -315,4 +336,4 @@ h1, h2, h3 {
 .tok-punct { color: var(--text-tertiary); }
 
 .footer-note { padding: 16px 28px; text-align: center; border-top: 0.5px solid var(--line); }
-.footer-note p { font-family: var(--mono); font-size: 11px; color: var(--text-tertiary); margin: 0; }
+.footer-note p { font-family: var(--mono); font-size: var(--label-size); color: var(--text-tertiary); margin: 0; }
